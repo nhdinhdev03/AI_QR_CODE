@@ -1,6 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
-const ThemeContext = createContext();
+const ThemeContext = createContext(null);
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
@@ -10,84 +17,83 @@ export const useTheme = () => {
   return context;
 };
 
+const getInitialTheme = () => {
+  try {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark" || saved === "light") {
+      return saved === "dark";
+    }
+  } catch {
+    // Ignore storage access failures
+  }
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  return false;
+};
+
+const getInitialLanguage = () => {
+  try {
+    const saved = localStorage.getItem("language");
+    if (saved === "en" || saved === "vi") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access failures
+  }
+  if (typeof navigator !== "undefined" && navigator.language) {
+    return navigator.language.toLowerCase().startsWith("vi") ? "vi" : "en";
+  }
+  return "en";
+};
+
 // eslint-disable-next-line react/prop-types
 export const ThemeProvider = ({ children }) => {
-  const [isDark, setIsDark] = useState(() => {
-    // Prevent flash of wrong theme by checking saved theme immediately
-    try {
-      const saved = localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") {
-        // Set the theme attribute immediately to prevent flash
-        document.documentElement.setAttribute("data-theme", saved);
-        return saved === "dark";
-      }
-    } catch (error) {
-      console.warn("Error reading theme from localStorage:", error);
-    }
-
-    // Default to dark theme
-    document.documentElement.setAttribute("data-theme", "dark");
-    return true;
-  });
-
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem("language");
-      if (saved === "en" || saved === "vi") {
-        return saved;
-      }
-    } catch (error) {
-      console.warn("Error reading language from localStorage:", error);
-    }
-
-    // Fallback to browser language
-    const browserLang = navigator.language.toLowerCase();
-    return browserLang.startsWith("vi") ? "vi" : "en";
-  });
+  const [isDark, setIsDark] = useState(getInitialTheme);
+  const [language, setLanguage] = useState(getInitialLanguage);
 
   useEffect(() => {
+    const theme = isDark ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
     try {
-      const theme = isDark ? "dark" : "light";
       localStorage.setItem("theme", theme);
-      document.documentElement.setAttribute("data-theme", theme);
-
-      // Add smooth transition class after initial load
-      if (!document.documentElement.classList.contains("theme-loaded")) {
-        document.documentElement.classList.add("theme-loaded");
-      }
-    } catch (error) {
-      console.warn("Error saving theme to localStorage:", error);
+    } catch {
+      // Ignore storage write failures
     }
   }, [isDark]);
 
   useEffect(() => {
+    document.documentElement.setAttribute("lang", language);
     try {
       localStorage.setItem("language", language);
-    } catch (error) {
-      console.warn("Error saving language to localStorage:", error);
+    } catch {
+      // Ignore storage write failures
     }
   }, [language]);
 
-  // Listen for system theme changes
   useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (e) => {
-      // Only update if user hasn't manually set a preference
-      const savedTheme = localStorage.getItem("theme");
-      if (!savedTheme) {
-        setIsDark(e.matches);
+    const handleChange = (event) => {
+      try {
+        if (!localStorage.getItem("theme")) {
+          setIsDark(event.matches);
+        }
+      } catch {
+        setIsDark(event.matches);
       }
     };
-
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
-  const toggleTheme = () => setIsDark(!isDark);
+  const toggleTheme = useCallback(() => {
+    setIsDark((prev) => !prev);
+  }, []);
 
-  const toggleLanguage = () => {
+  const toggleLanguage = useCallback(() => {
     setLanguage((prev) => (prev === "en" ? "vi" : "en"));
-  };
+  }, []);
 
   const contextValue = useMemo(
     () => ({
@@ -97,7 +103,7 @@ export const ThemeProvider = ({ children }) => {
       toggleLanguage,
       setLanguage,
     }),
-    [isDark, language]
+    [isDark, language, toggleTheme, toggleLanguage]
   );
 
   return (

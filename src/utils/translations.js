@@ -1,348 +1,445 @@
 /**
- * 🌐 Translation System for Multi-language Support
- * Supports: English (en) and Vietnamese (vi)
- * Complete UI translation for QR Code Generator App
+ * Bilingual Translation Dictionary (English & Vietnamese)
+ * Clean, emoji-free, semantic copy for AI QR Studio
  */
+
 export const translations = {
   en: {
-    // 📱 App Header & Branding
-    title: "QR Code Generator",
-    subtitle: "Create beautiful, customizable QR codes with smart suggestions",
-
-    // 🎛️ Control Panel
-    qrContent: "QR Code Content",
-    qrContentPlaceholder: "Enter text, URL, or data to encode...",
-    errorCorrection: "Error Correction Level",
-    errorLevels: {
-      L: "Low (~7%)",
-      M: "Medium (~15%)",
-      Q: "Quartile (~25%)",
-      H: "High (~30%)",
+    brand: {
+      name: "QR Studio",
+      badge: "Pro Max",
+      tagline: "Precision QR code workspace with vector export and live scannability checks.",
+      skipToMain: "Skip to workspace",
     },
-    foregroundColor: "Foreground Color",
-    backgroundColor: "Background Color",
-    size: "Size",
-    margin: "Margin",
-
-    // 🖼️ Image & Meme Section
-    chooseMemeImage: "Choose Meme Image",
-    autoSelected: "Auto-selected",
-    forYourUrl: "for your URL!",
-    hideImages: "Hide Images",
-    showImages: "Show Images",
-    random: "Random",
-    randomSelected: "Random image selected!",
-    none: "None",
-    noImageSelected: "No image selected",
-    selectAnImage: "Select an image",
-    imageCleared: "Image selection cleared",
-    urlDetected: "URL detected! Image gallery opened automatically",
-    enterContentFirst: "Please enter content first to add images",
-
-    // 💡 Smart Suggestions & AI Help
-    aiSuggestions: "Smart Suggestions",
-    suggestions: [
-      "Visit our website: https://example.com",
-      "Contact us: tel:+1234567890",
-      "Email us: mailto:hello@example.com",
-      "WiFi Access: WIFI:T:WPA;S:MyNetwork;P:password;;",
-      "Send SMS: sms:+1234567890:Hello!",
-      "Location: geo:37.7749,-122.4194",
-      "WhatsApp Chat: https://wa.me/1234567890",
-      "LinkedIn Profile: https://linkedin.com/in/username",
-      "Instagram: https://instagram.com/username",
-      "Twitter: https://twitter.com/username",
-      "YouTube Channel: https://youtube.com/@channel",
-      "Discord Server: https://discord.gg/invite",
+    header: {
+      switchToLight: "Switch to light mode",
+      switchToDark: "Switch to dark mode",
+      switchLanguage: "Switch language",
+      localOnly: "100% Client-side",
+    },
+    tabs: {
+      url: "URL",
+      text: "Text",
+      wifi: "WiFi",
+      email: "Email",
+      phone: "Phone",
+      sms: "SMS",
+      geo: "Location",
+    },
+    sections: {
+      contentTitle: "Content & Payload",
+      contentSubtitle: "Choose a format or paste any data — QR updates live.",
+      designTitle: "Appearance & Geometry",
+      designSubtitle: "Fine-tune colors, module pattern, finder eyes, and frame.",
+      logoTitle: "Center Logo & Stickers",
+      logoSubtitle: "Embed a local brand mark, image URL, or built-in sticker.",
+      previewTitle: "Live Studio Preview",
+      historyTitle: "Recent Exports",
+      historyEmpty: "Downloaded or saved QR codes will appear here for one-click reuse.",
+    },
+    form: {
+      urlLabel: "Destination URL",
+      urlPlaceholder: "https://your-domain.com",
+      urlHint: "Protocol https:// is added automatically when omitted.",
+      textLabel: "Text or Custom Payload",
+      textPlaceholder: "Enter text, link, note, or custom QR payload...",
+      wifiSsid: "Network Name (SSID)",
+      wifiSsidPlaceholder: "Studio_5G",
+      wifiPassword: "Password",
+      wifiPasswordPlaceholder: "Enter WiFi password",
+      wifiEncryption: "Security",
+      wifiHidden: "Hidden network",
+      wifiEncWpa: "WPA / WPA2 / WPA3",
+      wifiEncWep: "WEP",
+      wifiEncNone: "Open (No password)",
+      emailTo: "Recipient Email",
+      emailToPlaceholder: "hello@studio.com",
+      emailSubject: "Subject (optional)",
+      emailSubjectPlaceholder: "Project inquiry",
+      emailBody: "Message (optional)",
+      emailBodyPlaceholder: "Hi team, I scanned your QR code...",
+      phoneLabel: "Phone Number",
+      phonePlaceholder: "+1 415 555 0192",
+      phoneHint: "Include country code for international scanning.",
+      smsNumber: "Recipient Number",
+      smsNumberPlaceholder: "+1 415 555 0192",
+      smsMessage: "Prefilled Message (optional)",
+      smsMessagePlaceholder: "Hello! Reaching out via QR.",
+      geoLat: "Latitude",
+      geoLatPlaceholder: "37.7749",
+      geoLng: "Longitude",
+      geoLngPlaceholder: "-122.4194",
+      geoHint: "Decimal coordinates, e.g. 21.0285, 105.8542",
+      quickTemplates: "Quick templates",
+      clearInput: "Clear",
+      characters: "chars",
+      showPassword: "Show password",
+      hidePassword: "Hide password",
+    },
+    templates: [
+      { id: "tpl-web", label: "Website", mode: "url", fields: { url: "https://example.com" } },
+      { id: "tpl-wifi", label: "Guest WiFi", mode: "wifi", fields: { wifiSsid: "Studio_Guest", wifiPassword: "welcome2026", wifiEncryption: "WPA", wifiHidden: false } },
+      { id: "tpl-email", label: "Contact Email", mode: "email", fields: { emailTo: "hello@example.com", emailSubject: "Hello from QR", emailBody: "" } },
+      { id: "tpl-phone", label: "Call Hotline", mode: "phone", fields: { phoneNumber: "+14155550192" } },
+      { id: "tpl-sms", label: "Quick SMS", mode: "sms", fields: { smsNumber: "+14155550192", smsMessage: "Hi there!" } },
+      { id: "tpl-geo", label: "San Francisco", mode: "geo", fields: { geoLat: "37.7749", geoLng: "-122.4194" } },
     ],
-
-    // ⚡ Action Buttons & Operations
-    generateQR: "Generate QR Code",
-    downloadPng: "Download PNG",
-    copyToClipboard: "Copy to Clipboard",
-    generating: "Generating Awesome QR Code...",
-    enhancedWith: "Enhanced with",
-
-    // ✨ App Features & Capabilities
-    features: "Key Features",
-    featuresList: [
-      "🎨 Customizable colors and sizes",
-      "🛡️ Multiple error correction levels",
-      "🤖 Smart content suggestions",
-      "📸 High-quality PNG export",
-      "📋 Copy to clipboard support",
-      "🌙 Dark mode support",
-      "🌐 Multi-language interface",
-      "🖼️ Meme image overlays",
-      "📱 Mobile-responsive design",
-    ],
-
-    // 💬 User Feedback Messages
-    qrCopied: "✅ QR code copied to clipboard successfully!",
-    copyFailed: "❌ Failed to copy to clipboard. Please try again.",
-    errorGenerating: "⚠️ Error generating QR code: ",
-
-    // 🚨 Error Messages & Troubleshooting
+    presets: {
+      label: "Curated palettes",
+      noir: "Swiss Noir",
+      teal: "Studio Teal",
+      indigo: "Deep Indigo",
+      emerald: "Forest Pine",
+      amber: "Warm Terracotta",
+      obsidian: "Obsidian Dark",
+    },
+    style: {
+      foreground: "Foreground",
+      background: "Background",
+      swapColors: "Swap colors",
+      dotStyle: "Module Pattern",
+      dots: {
+        square: "Classic",
+        rounded: "Rounded",
+        dots: "Dots",
+        diamond: "Diamond",
+      },
+      eyeStyle: "Corner Eyes",
+      eyes: {
+        square: "Sharp",
+        rounded: "Rounded",
+        circle: "Circular",
+      },
+      errorCorrection: "Error Correction",
+      eccHint: "Level H (30%) is recommended when embedding a center logo.",
+      eccAutoTip: "Boost to High (H) for safe logo scanning",
+      eccLevels: {
+        L: { code: "L", label: "7%" },
+        M: { code: "M", label: "15%" },
+        Q: { code: "Q", label: "25%" },
+        H: { code: "H", label: "30%" },
+      },
+      quietZone: "Quiet Zone Margin",
+      exportResolution: "Export Scale",
+      frameToggle: "Bottom Caption Frame",
+      framePlaceholder: "SCAN ME",
+      frameHint: "Adds a crisp high-contrast pill caption to exported PNG & SVG.",
+    },
+    logo: {
+      tabs: {
+        none: "None",
+        gallery: "Stickers",
+        upload: "Upload",
+        url: "Image URL",
+      },
+      random: "Randomize",
+      clearLogo: "Remove logo",
+      showAll: "Show all 31 stickers",
+      showLess: "Show fewer",
+      uploadPrompt: "Drop an image here or click to browse",
+      uploadHint: "PNG, JPG, WebP, or SVG up to 5 MB. Processed locally.",
+      urlPlaceholder: "https://example.com/logo.png",
+      urlLoad: "Load",
+      urlLoading: "Loading...",
+      urlHint: "Direct image links work best; CORS fallback is attempted automatically.",
+      sizeLabel: "Logo Scale",
+      shapeLabel: "Mask Shape",
+      shapeCircle: "Circle",
+      shapeRounded: "Rounded Square",
+      haloLabel: "Clean Quiet Halo",
+      haloHint: "Clears dots behind the logo for reliable scanning.",
+      activeBadge: "Active logo",
+    },
+    preview: {
+      emptyTitle: "Ready to generate",
+      emptyBody: "Enter a URL, WiFi network, or text on the left to preview your QR code live.",
+      downloadPng: "Download PNG",
+      downloadSvg: "Export SVG",
+      copyImage: "Copy Image",
+      copied: "Copied",
+      saveSnapshot: "Save to History",
+      resetAll: "Reset Studio",
+      detectedType: "Type",
+      contrast: "Contrast",
+      matrix: "Matrix",
+      scannability: {
+        excellent: "Scan Ready",
+        warning: "Check Scan",
+        poor: "Low Contrast",
+        reasons: {
+          optimal: "High foreground contrast — reliable across mobile cameras.",
+          lowContrast: "Contrast is below 3:1. Darken the foreground or lighten the background.",
+          moderateContrast: "Contrast is moderate (under 4.5:1). Consider higher contrast for print.",
+          invertedColors: "Light-on-dark QR codes may fail on older scanners.",
+          lowEccWithLogo: "A center logo is active with low error correction. Switch to Q or H.",
+          invalidColor: "Enter a valid 6-digit hex color code.",
+        },
+      },
+      inAppTitle: "In-app browser detected",
+      inAppBody: "Some social apps restrict file downloads. Open in Safari or Chrome for full export support.",
+      openBrowser: "Open in Browser",
+      copyPageLink: "Copy App Link",
+    },
+    history: {
+      restore: "Restore",
+      delete: "Remove",
+      clearAll: "Clear all",
+    },
+    toasts: {
+      downloadedPng: "High-resolution PNG downloaded.",
+      downloadedSvg: "Scalable SVG exported.",
+      copiedImage: "QR image copied to clipboard.",
+      copiedLink: "App link copied to clipboard.",
+      savedHistory: "Saved to recent history.",
+      restoredHistory: "Restored QR preset from history.",
+      logoUploaded: "Custom logo loaded locally.",
+      logoUrlLoaded: "Image loaded from URL.",
+      logoRandomized: "Random sticker applied.",
+      logoRemoved: "Center logo removed.",
+      studioReset: "Studio reset to defaults.",
+      eccUpgraded: "Error correction boosted to High (H) for logo safety.",
+    },
     errors: {
-      invalidUrl:
-        "❌ Invalid URL format. Please enter a valid URL starting with http:// or https://",
-      invalidEmail:
-        "❌ Invalid email format. Please enter a valid email address like user@example.com",
-      invalidPhone:
-        "❌ Invalid phone number format. Please enter a valid phone number with proper country code",
-      invalidSms: "❌ Invalid SMS format. Use: sms:+1234567890:Your message",
-      invalidWifi:
-        "❌ Invalid WiFi format. Use: WIFI:T:WPA;S:NetworkName;P:password;;",
-      invalidGeo: "❌ Invalid location format. Use: geo:latitude,longitude",
-      emptyContent: "⚠️ Please enter content to generate QR code",
-      contentTooLong:
-        "⚠️ Content is too long for QR code generation (max 2000 characters)",
-      unsupportedBrowser:
-        "⚠️ Your browser doesn't support this feature. Please try a modern browser.",
-      networkError:
-        "🌐 Network error. Please check your internet connection and try again.",
-      canvasError:
-        "🖼️ Canvas rendering error. Please refresh the page and try again.",
-      invalidImageUrl: "❌ Invalid URL or not an image",
-      imageLoadFailed: "❌ Failed to load image. Check URL.",
-      corsError:
-        "❌ CORS error loading image. Try image from different source.",
-    },
-
-    // ✅ Content Validation Messages
-    validation: {
-      urlDetected: "🔗 Valid URL detected - Perfect for sharing links!",
-      emailDetected: "📧 Valid email detected - Great for contact info!",
-      phoneDetected: "📞 Valid phone number detected - Ideal for quick calls!",
-      smsDetected: "💬 Valid SMS format detected - Ready for messaging!",
-      wifiDetected:
-        "📶 Valid WiFi configuration detected - Easy network sharing!",
-      geoDetected:
-        "📍 Valid location coordinates detected - Perfect for navigation!",
-    },
-
-    // 🖼️ Image URL Feature
-    imageUrl: {
-      title: "Image URL",
-      inputTitle: "Enter Image URL",
-      placeholder: "Paste image URL from Google, Facebook, Instagram...",
-      loadButton: "Load",
-      loading: "Loading...",
-      successMessage: "✅ Successfully loaded image from URL!",
-      supported:
-        "Supports images from: Google Images, Facebook, Instagram, Imgur, Unsplash...",
-      tooltip: "Enter image URL from Google, Facebook...",
+      emptyContent: "Enter content to generate a QR code.",
+      contentTooLong: "Payload exceeds the 2,000-character limit.",
+      invalidImageFile: "Please choose a valid image file (PNG, JPG, WebP, SVG).",
+      imageTooLarge: "Image must be 5 MB or smaller.",
+      invalidImageUrl: "Enter a valid http:// or https:// image URL.",
+      imageLoadFailed: "Unable to load that image file.",
+      corsError: "Image host blocked cross-origin access. Try downloading and uploading it locally.",
+      copyFailed: "Clipboard image copy is not supported in this browser.",
+      exportFailed: "Unable to export QR code. Please try again.",
     },
   },
 
   vi: {
-    // 📱 Tiêu Đề & Thương Hiệu Ứng Dụng
-    title: "Trình Tạo Mã QR",
-    subtitle: "Tạo mã QR đẹp, tùy chỉnh với gợi ý thông minh và hình ảnh meme",
-
-    // 🎛️ Bảng Điều Khiển
-    qrContent: "Nội Dung Mã QR",
-    qrContentPlaceholder: "Nhập văn bản, URL hoặc dữ liệu để mã hóa...",
-    errorCorrection: "Mức Độ Sửa Lỗi",
-    errorLevels: {
-      L: "Thấp (~7%)",
-      M: "Trung Bình (~15%)",
-      Q: "Cao (~25%)",
-      H: "Rất Cao (~30%)",
+    brand: {
+      name: "QR Studio",
+      badge: "Pro Max",
+      tagline: "Không gian tạo mã QR chuẩn thiết kế với xuất vector SVG và kiểm tra độ dễ quét trực tiếp.",
+      skipToMain: "Chuyển đến không gian làm việc",
     },
-    foregroundColor: "Màu Nền Trước",
-    backgroundColor: "Màu Nền Sau",
-    size: "Kích Thước",
-    margin: "Lề",
-
-    // 🖼️ Phần Hình Ảnh & Meme
-    chooseMemeImage: "Chọn Hình Ảnh Meme",
-    autoSelected: "Tự động chọn",
-    forYourUrl: "cho URL của bạn!",
-    hideImages: "Ẩn Hình Ảnh",
-    showImages: "Hiện Hình Ảnh",
-    random: "Ngẫu Nhiên",
-    randomSelected: "Đã chọn hình ảnh ngẫu nhiên!",
-    none: "Không",
-    noImageSelected: "Chưa chọn hình ảnh",
-    selectAnImage: "Chọn một hình ảnh",
-    imageCleared: "Đã xóa lựa chọn hình ảnh",
-    urlDetected: "🔗 Phát hiện URL! Gallery hình ảnh đã mở tự động",
-    enterContentFirst: "Vui lòng nhập nội dung trước để thêm hình ảnh",
-
-    // 💡 Gợi Ý Thông Minh & Trợ Giúp AI
-    aiSuggestions: "Gợi Ý Thông Minh",
-    suggestions: [
-      "Truy cập website: https://example.com",
-      "Liên hệ: tel:+84987654321",
-      "Email: mailto:hello@example.com",
-      "Truy cập WiFi: WIFI:T:WPA;S:MyNetwork;P:password;;",
-      "Gửi SMS: sms:+84987654321:Xin chào!",
-      "Vị trí: geo:21.0285,105.8542",
-      "Chat WhatsApp: https://wa.me/84987654321",
-      "Hồ sơ LinkedIn: https://linkedin.com/in/hoso",
-      "Instagram: https://instagram.com/tentaikhoan",
-      "Twitter: https://twitter.com/tentaikhoan",
-      "Kênh YouTube: https://youtube.com/@kenh",
-      "Server Discord: https://discord.gg/loimoi",
+    header: {
+      switchToLight: "Chuyển sang giao diện sáng",
+      switchToDark: "Chuyển sang giao diện tối",
+      switchLanguage: "Chuyển đổi ngôn ngữ",
+      localOnly: "Xử lý 100% tại trình duyệt",
+    },
+    tabs: {
+      url: "Liên kết",
+      text: "Văn bản",
+      wifi: "WiFi",
+      email: "Email",
+      phone: "Điện thoại",
+      sms: "SMS",
+      geo: "Tọa độ",
+    },
+    sections: {
+      contentTitle: "Nội dung & Dữ liệu",
+      contentSubtitle: "Chọn định dạng hoặc dán dữ liệu — mã QR cập nhật tức thì.",
+      designTitle: "Giao diện & Hình học",
+      designSubtitle: "Tùy biến bảng màu, kiểu chấm, mắt định vị và khung chú thích.",
+      logoTitle: "Logo Giữa & Sticker",
+      logoSubtitle: "Nhúng logo thương hiệu, ảnh từ URL hoặc bộ sticker có sẵn.",
+      previewTitle: "Xem trước trực tiếp",
+      historyTitle: "Lịch sử gần đây",
+      historyEmpty: "Các mã QR bạn đã tải xuống hoặc lưu sẽ hiển thị tại đây để dùng lại nhanh.",
+    },
+    form: {
+      urlLabel: "Đường dẫn đích (URL)",
+      urlPlaceholder: "https://ten-mien-cua-ban.vn",
+      urlHint: "Tự động thêm tiền tố https:// nếu bạn chưa nhập.",
+      textLabel: "Văn bản hoặc dữ liệu tùy chỉnh",
+      textPlaceholder: "Nhập văn bản, liên kết, ghi chú hoặc dữ liệu QR...",
+      wifiSsid: "Tên mạng WiFi (SSID)",
+      wifiSsidPlaceholder: "Studio_5G",
+      wifiPassword: "Mật khẩu",
+      wifiPasswordPlaceholder: "Nhập mật khẩu WiFi",
+      wifiEncryption: "Chuẩn bảo mật",
+      wifiHidden: "Mạng ẩn (Hidden SSID)",
+      wifiEncWpa: "WPA / WPA2 / WPA3",
+      wifiEncWep: "WEP",
+      wifiEncNone: "Mở (Không mật khẩu)",
+      emailTo: "Email người nhận",
+      emailToPlaceholder: "lienhe@studio.vn",
+      emailSubject: "Tiêu đề (tùy chọn)",
+      emailSubjectPlaceholder: "Liên hệ hợp tác",
+      emailBody: "Nội dung thư (tùy chọn)",
+      emailBodyPlaceholder: "Xin chào, tôi đã quét mã QR của bạn...",
+      phoneLabel: "Số điện thoại",
+      phonePlaceholder: "+84 987 654 321",
+      phoneHint: "Nên kèm mã quốc gia (+84) để quét chính xác mọi nơi.",
+      smsNumber: "Số nhận tin nhắn",
+      smsNumberPlaceholder: "+84 987 654 321",
+      smsMessage: "Tin nhắn soạn sẵn (tùy chọn)",
+      smsMessagePlaceholder: "Xin chào! Tôi liên hệ qua mã QR.",
+      geoLat: "Vĩ độ (Latitude)",
+      geoLatPlaceholder: "21.0285",
+      geoLng: "Kinh độ (Longitude)",
+      geoLngPlaceholder: "105.8542",
+      geoHint: "Tọa độ thập phân, ví dụ: 21.0285, 105.8542",
+      quickTemplates: "Mẫu điền nhanh",
+      clearInput: "Xóa nội dung",
+      characters: "ký tự",
+      showPassword: "Hiện mật khẩu",
+      hidePassword: "Ẩn mật khẩu",
+    },
+    templates: [
+      { id: "tpl-web", label: "Website", mode: "url", fields: { url: "https://example.com" } },
+      { id: "tpl-wifi", label: "WiFi Khách", mode: "wifi", fields: { wifiSsid: "Studio_Khach", wifiPassword: "welcome2026", wifiEncryption: "WPA", wifiHidden: false } },
+      { id: "tpl-email", label: "Email liên hệ", mode: "email", fields: { emailTo: "hello@example.com", emailSubject: "Liên hệ từ mã QR", emailBody: "" } },
+      { id: "tpl-phone", label: "Gọi Hotline", mode: "phone", fields: { phoneNumber: "+84987654321" } },
+      { id: "tpl-sms", label: "Nhắn SMS", mode: "sms", fields: { smsNumber: "+84987654321", smsMessage: "Xin chào!" } },
+      { id: "tpl-geo", label: "Hà Nội", mode: "geo", fields: { geoLat: "21.0285", geoLng: "105.8542" } },
     ],
-
-    // ⚡ Nút Hành Động & Thao Tác
-    generateQR: "Tạo Mã QR",
-    downloadPng: "Tải PNG",
-    copyToClipboard: "Sao Chép",
-    generating: "Đang Tạo Mã QR Tuyệt Vời...",
-    enhancedWith: "Nâng cao với",
-
-    // ✨ Tính Năng & Khả Năng Ứng Dụng
-    features: "Tính Năng Nổi Bật",
-    featuresList: [
-      "🎨 Tùy chỉnh màu sắc và kích thước",
-      "🛡️ Nhiều mức độ sửa lỗi",
-      "🤖 Gợi ý nội dung thông minh",
-      "📸 Xuất PNG chất lượng cao",
-      "📋 Hỗ trợ sao chép clipboard",
-      "🌙 Hỗ trợ chế độ tối",
-      "🌐 Giao diện đa ngôn ngữ",
-      "🖼️ Hình ảnh meme phủ lên",
-      "📱 Thiết kế tương thích mobile",
-    ],
-
-    // 💬 Thông Báo Phản Hồi Người Dùng
-    qrCopied: "✅ Đã sao chép mã QR vào clipboard thành công!",
-    copyFailed: "❌ Không thể sao chép vào clipboard. Vui lòng thử lại.",
-    errorGenerating: "⚠️ Lỗi tạo mã QR: ",
-
-    // 🚨 Thông Báo Lỗi & Khắc Phục Sự Cố
+    presets: {
+      label: "Bảng màu chuẩn quét",
+      noir: "Swiss Đen Trắng",
+      teal: "Ngọc Lam Studio",
+      indigo: "Chàm Sâu",
+      emerald: "Lục Bảo",
+      amber: "Đất Nung Ấm",
+      obsidian: "Đêm Obsidian",
+    },
+    style: {
+      foreground: "Màu mã QR",
+      background: "Màu nền",
+      swapColors: "Đảo màu",
+      dotStyle: "Kiểu chấm dữ liệu",
+      dots: {
+        square: "Vuông chuẩn",
+        rounded: "Bo góc",
+        dots: "Chấm tròn",
+        diamond: "Kim cương",
+      },
+      eyeStyle: "Kiểu mắt định vị",
+      eyes: {
+        square: "Vuông sắc",
+        rounded: "Bo mềm",
+        circle: "Hình tròn",
+      },
+      errorCorrection: "Mức độ sửa lỗi (ECC)",
+      eccHint: "Khuyên dùng mức H (30%) khi chèn logo ở giữa mã QR.",
+      eccAutoTip: "Nâng lên mức Cao (H) để quét an toàn với logo",
+      eccLevels: {
+        L: { code: "L", label: "7%" },
+        M: { code: "M", label: "15%" },
+        Q: { code: "Q", label: "25%" },
+        H: { code: "H", label: "30%" },
+      },
+      quietZone: "Vùng đệm biên (Margin)",
+      exportResolution: "Độ phân giải xuất",
+      frameToggle: "Khung nhãn phía dưới",
+      framePlaceholder: "QUÉT MÃ TẠI ĐÂY",
+      frameHint: "Thêm nhãn nhận diện tương phản cao vào cả file PNG và SVG.",
+    },
+    logo: {
+      tabs: {
+        none: "Không dùng",
+        gallery: "Kho Sticker",
+        upload: "Tải ảnh lên",
+        url: "Từ URL",
+      },
+      random: "Chọn ngẫu nhiên",
+      clearLogo: "Gỡ logo",
+      showAll: "Xem tất cả 31 sticker",
+      showLess: "Thu gọn",
+      uploadPrompt: "Kéo thả ảnh vào đây hoặc nhấn để chọn tệp",
+      uploadHint: "Hỗ trợ PNG, JPG, WebP, SVG tối đa 5 MB. Xử lý trực tiếp trên máy.",
+      urlPlaceholder: "https://example.com/logo.png",
+      urlLoad: "Tải ảnh",
+      urlLoading: "Đang tải...",
+      urlHint: "Liên kết ảnh trực tiếp hoạt động tốt nhất; tự động thử proxy CORS nếu cần.",
+      sizeLabel: "Tỉ lệ kích thước logo",
+      shapeLabel: "Khung cắt logo",
+      shapeCircle: "Hình tròn",
+      shapeRounded: "Bo góc vuông",
+      haloLabel: "Vùng đệm nền sạch",
+      haloHint: "Xóa các chấm phía sau logo để camera nhận diện chính xác hơn.",
+      activeBadge: "Đang gắn logo",
+    },
+    preview: {
+      emptyTitle: "Sẵn sàng tạo mã",
+      emptyBody: "Nhập liên kết, WiFi hoặc văn bản ở cột bên trái để xem trước mã QR trực tiếp.",
+      downloadPng: "Tải ảnh PNG",
+      downloadSvg: "Xuất vector SVG",
+      copyImage: "Sao chép ảnh",
+      copied: "Đã chép",
+      saveSnapshot: "Lưu lịch sử",
+      resetAll: "Đặt lại mặc định",
+      detectedType: "Định dạng",
+      contrast: "Tương phản",
+      matrix: "Ma trận",
+      scannability: {
+        excellent: "Quét cực tốt",
+        warning: "Cần lưu ý",
+        poor: "Tương phản thấp",
+        reasons: {
+          optimal: "Độ tương phản chuẩn cao — camera điện thoại quét tức thì.",
+          lowContrast: "Độ tương phản dưới 3:1. Hãy chọn màu mã đậm hơn hoặc nền sáng hơn.",
+          moderateContrast: "Độ tương phản trung bình (< 4.5:1). Nên tăng tương phản nếu dùng để in ấn.",
+          invertedColors: "Mã sáng trên nền tối có thể khó quét trên một số thiết bị cũ.",
+          lowEccWithLogo: "Đang chèn logo nhưng mức sửa lỗi thấp. Hãy chuyển sang mức Q hoặc H.",
+          invalidColor: "Vui lòng nhập mã màu hex 6 ký tự hợp lệ.",
+        },
+      },
+      inAppTitle: "Phát hiện trình duyệt trong ứng dụng",
+      inAppBody: "Một số ứng dụng hạn chế tải tệp trực tiếp. Hãy mở bằng Safari hoặc Chrome để xuất ảnh mượt nhất.",
+      openBrowser: "Mở bằng trình duyệt",
+      copyPageLink: "Sao chép link trang",
+    },
+    history: {
+      restore: "Khôi phục",
+      delete: "Xóa",
+      clearAll: "Xóa tất cả",
+    },
+    toasts: {
+      downloadedPng: "Đã tải xuống ảnh PNG chất lượng cao.",
+      downloadedSvg: "Đã xuất tệp vector SVG thành công.",
+      copiedImage: "Đã sao chép ảnh mã QR vào bộ nhớ tạm.",
+      copiedLink: "Đã sao chép đường dẫn ứng dụng.",
+      savedHistory: "Đã lưu mã QR vào lịch sử gần đây.",
+      restoredHistory: "Đã khôi phục cấu hình QR từ lịch sử.",
+      logoUploaded: "Đã tải logo từ máy của bạn.",
+      logoUrlLoaded: "Đã nạp hình ảnh từ URL thành công.",
+      logoRandomized: "Đã áp dụng sticker ngẫu nhiên.",
+      logoRemoved: "Đã gỡ logo ở giữa mã QR.",
+      studioReset: "Đã đặt lại không gian làm việc về mặc định.",
+      eccUpgraded: "Đã nâng mức sửa lỗi lên Cao (H) để bảo vệ khả năng quét.",
+    },
     errors: {
-      invalidUrl:
-        "❌ Định dạng URL không hợp lệ. Vui lòng nhập URL hợp lệ bắt đầu bằng http:// hoặc https://",
-      invalidEmail:
-        "❌ Định dạng email không hợp lệ. Vui lòng nhập địa chỉ email hợp lệ như user@example.com",
-      invalidPhone:
-        "❌ Định dạng số điện thoại không hợp lệ. Vui lòng nhập số điện thoại hợp lệ với mã quốc gia",
-      invalidSms:
-        "❌ Định dạng SMS không hợp lệ. Sử dụng: sms:+84987654321:Tin nhắn của bạn",
-      invalidWifi:
-        "❌ Định dạng WiFi không hợp lệ. Sử dụng: WIFI:T:WPA;S:TênMạng;P:mật khẩu;;",
-      invalidGeo:
-        "❌ Định dạng vị trí không hợp lệ. Sử dụng: geo:vĩ độ,kinh độ",
-      emptyContent: "⚠️ Vui lòng nhập nội dung để tạo mã QR",
-      contentTooLong: "⚠️ Nội dung quá dài để tạo mã QR (tối đa 2000 ký tự)",
-      unsupportedBrowser:
-        "⚠️ Trình duyệt của bạn không hỗ trợ tính năng này. Vui lòng sử dụng trình duyệt hiện đại.",
-      networkError:
-        "🌐 Lỗi mạng. Vui lòng kiểm tra kết nối internet và thử lại.",
-      canvasError: "🖼️ Lỗi hiển thị canvas. Vui lòng tải lại trang và thử lại.",
-      invalidImageUrl: "❌ URL không hợp lệ hoặc không phải là ảnh",
-      imageLoadFailed: "❌ Không thể tải ảnh. Kiểm tra lại URL.",
-      corsError: "❌ Có lỗi CORS khi tải ảnh. Thử ảnh từ nguồn khác.",
-    },
-
-    // ✅ Thông Báo Xác Thực Nội Dung
-    validation: {
-      urlDetected: "🔗 Phát hiện URL hợp lệ - Hoàn hảo để chia sẻ liên kết!",
-      emailDetected:
-        "📧 Phát hiện email hợp lệ - Tuyệt vời cho thông tin liên hệ!",
-      phoneDetected:
-        "📞 Phát hiện số điện thoại hợp lệ - Lý tưởng để gọi nhanh!",
-      smsDetected: "💬 Phát hiện định dạng SMS hợp lệ - Sẵn sàng để nhắn tin!",
-      wifiDetected: "📶 Phát hiện cấu hình WiFi hợp lệ - Dễ dàng chia sẻ mạng!",
-      geoDetected:
-        "📍 Phát hiện tọa độ vị trí hợp lệ - Hoàn hảo cho điều hướng!",
-    },
-
-    // 🖼️ Tính Năng URL Ảnh
-    imageUrl: {
-      title: "URL Ảnh",
-      inputTitle: "Nhập URL Hình Ảnh",
-      placeholder: "Dán URL ảnh từ Google, Facebook, Instagram...",
-      loadButton: "Tải",
-      loading: "Đang tải...",
-      successMessage: "✅ Đã tải ảnh từ URL thành công!",
-      supported:
-        "Hỗ trợ ảnh từ: Google Images, Facebook, Instagram, Imgur, Unsplash...",
-      tooltip: "Nhập URL ảnh từ Google, Facebook...",
+      emptyContent: "Vui lòng nhập nội dung để tạo mã QR.",
+      contentTooLong: "Nội dung vượt quá giới hạn tối đa 2.000 ký tự.",
+      invalidImageFile: "Vui lòng chọn đúng tệp hình ảnh (PNG, JPG, WebP, SVG).",
+      imageTooLarge: "Dung lượng ảnh tối đa là 5 MB.",
+      invalidImageUrl: "Vui lòng nhập đường dẫn hình ảnh http:// hoặc https:// hợp lệ.",
+      imageLoadFailed: "Không thể đọc tệp hình ảnh này.",
+      corsError: "Nguồn ảnh chặn truy cập CORS. Hãy tải ảnh về máy rồi dùng mục Tải ảnh lên.",
+      copyFailed: "Trình duyệt hiện tại không hỗ trợ sao chép trực tiếp hình ảnh.",
+      exportFailed: "Không thể xuất mã QR. Vui lòng thử lại.",
     },
   },
 };
 
-/**
- * 🔧 Enhanced Translation Helper Function
- * @param {string} language - Language code ('en' or 'vi')
- * @param {string} key - Translation key with dot notation (e.g., 'errors.invalidUrl')
- * @returns {string|Array} - Translated text or fallback
- */
 export const getTranslation = (language, key) => {
   const keys = key.split(".");
   let value = translations[language];
-
-  // Navigate through nested keys
   for (const k of keys) {
     value = value?.[k];
   }
-
-  // If translation found, return it
   if (value !== undefined && value !== null) {
     return value;
   }
 
-  // Fallback to English if current language doesn't have the key
   if (language !== "en") {
-    let fallbackValue = translations.en;
+    let fallback = translations.en;
     for (const k of keys) {
-      fallbackValue = fallbackValue?.[k];
+      fallback = fallback?.[k];
     }
-    if (fallbackValue !== undefined && fallbackValue !== null) {
-      console.warn(
-        `🌐 Missing translation for "${key}" in "${language}", using English fallback`
-      );
-      return fallbackValue;
+    if (fallback !== undefined && fallback !== null) {
+      return fallback;
     }
   }
 
-  // Ultimate fallback: return the key itself
-  console.warn(
-    `🌐 Translation missing for key: "${key}" in language: "${language}"`
-  );
   return key;
-};
-
-/**
- * 🌍 Get available languages
- * @returns {Array} - Array of available language codes
- */
-export const getAvailableLanguages = () => {
-  return Object.keys(translations);
-};
-
-/**
- * 📊 Get translation statistics
- * @param {string} language - Language code to analyze
- * @returns {Object} - Translation statistics
- */
-export const getTranslationStats = (language) => {
-  const countKeys = (obj) => {
-    let count = 0;
-    for (const key in obj) {
-      if (typeof obj[key] === "object" && !Array.isArray(obj[key])) {
-        count += countKeys(obj[key]);
-      } else {
-        count++;
-      }
-    }
-    return count;
-  };
-
-  const langTranslations = translations[language];
-  if (!langTranslations) {
-    return { language, totalKeys: 0, exists: false };
-  }
-
-  return {
-    language,
-    totalKeys: countKeys(langTranslations),
-    exists: true,
-    sections: Object.keys(langTranslations).length,
-  };
 };
