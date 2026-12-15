@@ -5,12 +5,54 @@
 export const MAX_QR_LENGTH = 2000;
 
 export const COLOR_PRESETS = [
-  { id: "noir", nameKey: "presets.noir", fg: "#0F172A", bg: "#FFFFFF" },
-  { id: "teal", nameKey: "presets.teal", fg: "#0F766E", bg: "#F0FDFA" },
-  { id: "indigo", nameKey: "presets.indigo", fg: "#3730A3", bg: "#EEF2FF" },
-  { id: "emerald", nameKey: "presets.emerald", fg: "#065F46", bg: "#ECFDF5" },
-  { id: "amber", nameKey: "presets.amber", fg: "#9A3412", bg: "#FFF7ED" },
-  { id: "obsidian", nameKey: "presets.obsidian", fg: "#F8FAFC", bg: "#0F172A" },
+  {
+    id: "noir",
+    nameKey: "presets.noir",
+    fg: "#0F172A",
+    bg: "#FFFFFF",
+    dotStyle: "rounded",
+    eyeStyle: "rounded",
+  },
+  {
+    id: "teal",
+    nameKey: "presets.teal",
+    fg: "#0F766E",
+    bg: "#F0FDFA",
+    dotStyle: "dots",
+    eyeStyle: "circle",
+  },
+  {
+    id: "indigo",
+    nameKey: "presets.indigo",
+    fg: "#3730A3",
+    bg: "#EEF2FF",
+    dotStyle: "rounded",
+    eyeStyle: "rounded",
+  },
+  {
+    id: "emerald",
+    nameKey: "presets.emerald",
+    fg: "#065F46",
+    bg: "#ECFDF5",
+    dotStyle: "dots",
+    eyeStyle: "rounded",
+  },
+  {
+    id: "amber",
+    nameKey: "presets.amber",
+    fg: "#9A3412",
+    bg: "#FFF7ED",
+    dotStyle: "diamond",
+    eyeStyle: "square",
+  },
+  {
+    id: "obsidian",
+    nameKey: "presets.obsidian",
+    fg: "#F8FAFC",
+    bg: "#0F172A",
+    dotStyle: "rounded",
+    eyeStyle: "circle",
+  },
 ];
 
 /**
@@ -239,5 +281,66 @@ export const buildStructuredPayload = (mode, fields) => {
     }
     default:
       return "";
+  }
+};
+
+export const hasActiveModeContent = (mode, fields) => {
+  if (!fields) return false;
+  switch (mode) {
+    case "url":
+      return Boolean(fields.url?.trim());
+    case "text":
+      return Boolean(fields.text?.trim());
+    case "wifi":
+      return Boolean(
+        fields.wifiSsid?.trim() ||
+          fields.wifiPassword?.trim() ||
+          fields.wifiHidden
+      );
+    case "email":
+      return Boolean(
+        fields.emailTo?.trim() ||
+          fields.emailSubject?.trim() ||
+          fields.emailBody?.trim()
+      );
+    case "phone":
+      return Boolean(fields.phoneNumber?.trim());
+    case "sms":
+      return Boolean(fields.smsNumber?.trim() || fields.smsMessage?.trim());
+    case "geo":
+      return Boolean(fields.geoLat?.trim() || fields.geoLng?.trim());
+    default:
+      return false;
+  }
+};
+
+export const clearModeFields = (mode, fields) => {
+  switch (mode) {
+    case "url":
+      return { ...fields, url: "" };
+    case "text":
+      return { ...fields, text: "" };
+    case "wifi":
+      return {
+        ...fields,
+        wifiSsid: "",
+        wifiPassword: "",
+        wifiHidden: false,
+      };
+    case "email":
+      return {
+        ...fields,
+        emailTo: "",
+        emailSubject: "",
+        emailBody: "",
+      };
+    case "phone":
+      return { ...fields, phoneNumber: "" };
+    case "sms":
+      return { ...fields, smsNumber: "", smsMessage: "" };
+    case "geo":
+      return { ...fields, geoLat: "", geoLng: "" };
+    default:
+      return fields;
   }
 };

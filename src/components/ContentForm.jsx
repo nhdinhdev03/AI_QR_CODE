@@ -1,17 +1,29 @@
-import { AlertCircle, Eye, EyeOff, Sparkles, X } from "lucide-react";
+import {
+  AlertCircle,
+  ClipboardPaste,
+  Eye,
+  EyeOff,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { MAX_QR_LENGTH } from "../utils/qrValidation";
 import { getTranslation } from "../utils/translations";
+
+const PASTE_SUPPORTED_MODES = new Set(["url", "text", "email", "phone", "sms"]);
 
 /* eslint-disable react/prop-types */
 export default function ContentForm({
   mode,
   fields,
   payload,
+  hasActiveContent,
+  isDemoUntouched,
   validationError,
   language,
   onFieldChange,
   onApplyTemplate,
+  onPasteClipboard,
   onClear,
 }) {
   const [showWifiPassword, setShowWifiPassword] = useState(false);
@@ -19,6 +31,38 @@ export default function ContentForm({
   const templates = getTranslation(language, "templates") || [];
   const charCount = payload.length;
   const isOverLimit = charCount > MAX_QR_LENGTH;
+  const canPaste = PASTE_SUPPORTED_MODES.has(mode);
+
+  const renderFieldActions = (extraMeta = null) => (
+    <div className="input-actions-bar">
+      {extraMeta}
+      {canPaste && (
+        <button
+          type="button"
+          className="text-action-btn text-action-btn--accent"
+          onClick={onPasteClipboard}
+          title={t("form.pasteInput")}
+        >
+          <ClipboardPaste size={13} strokeWidth={2} aria-hidden="true" />
+          <span>{t("form.pasteInput")}</span>
+        </button>
+      )}
+      {hasActiveContent && (
+        <button
+          type="button"
+          className="text-action-btn"
+          onClick={onClear}
+          title={t("form.clearInput")}
+        >
+          <X size={13} strokeWidth={2} aria-hidden="true" />
+          <span>{t("form.clearInput")}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  const showDestinationPreview =
+    Boolean(payload.trim()) && !validationError && mode !== "text";
 
   return (
     <div className="content-form">
@@ -28,16 +72,7 @@ export default function ContentForm({
             <label htmlFor="qr-url-input" className="field-label">
               {t("form.urlLabel")}
             </label>
-            {fields.url && (
-              <button
-                type="button"
-                className="text-action-btn"
-                onClick={onClear}
-              >
-                <X size={13} strokeWidth={2} aria-hidden="true" />
-                <span>{t("form.clearInput")}</span>
-              </button>
-            )}
+            {renderFieldActions()}
           </div>
           <input
             id="qr-url-input"
@@ -46,6 +81,11 @@ export default function ContentForm({
             autoComplete="url"
             className={`studio-input ${validationError ? "is-invalid" : ""}`}
             value={fields.url}
+            onFocus={(e) => {
+              if (isDemoUntouched) {
+                e.target.select();
+              }
+            }}
             onChange={(e) => onFieldChange("url", e.target.value)}
             placeholder={t("form.urlPlaceholder")}
             aria-describedby="qr-url-hint"
@@ -63,29 +103,19 @@ export default function ContentForm({
             <label htmlFor="qr-text-input" className="field-label">
               {t("form.textLabel")}
             </label>
-            <div className="field-label-meta">
+            {renderFieldActions(
               <span
                 className={`char-counter mono-label ${
                   isOverLimit ? "is-danger" : ""
                 }`}
               >
-                {charCount} / {MAX_QR_LENGTH} {t("form.characters")}
+                {charCount}/{MAX_QR_LENGTH}
               </span>
-              {fields.text && (
-                <button
-                  type="button"
-                  className="text-action-btn"
-                  onClick={onClear}
-                >
-                  <X size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>{t("form.clearInput")}</span>
-                </button>
-              )}
-            </div>
+            )}
           </div>
           <textarea
             id="qr-text-input"
-            rows={4}
+            rows={3}
             className={`studio-textarea ${validationError ? "is-invalid" : ""}`}
             value={fields.text}
             onChange={(e) => onFieldChange("text", e.target.value)}
@@ -98,9 +128,11 @@ export default function ContentForm({
       {mode === "wifi" && (
         <div className="field-grid">
           <div className="field-block">
-            <label htmlFor="wifi-ssid" className="field-label">
-              {t("form.wifiSsid")}
-            </label>
+            <div className="field-label-row">
+              <label htmlFor="wifi-ssid" className="field-label">
+                {t("form.wifiSsid")}
+              </label>
+            </div>
             <input
               id="wifi-ssid"
               type="text"
@@ -112,9 +144,12 @@ export default function ContentForm({
           </div>
 
           <div className="field-block">
-            <label htmlFor="wifi-enc" className="field-label">
-              {t("form.wifiEncryption")}
-            </label>
+            <div className="field-label-row">
+              <label htmlFor="wifi-enc" className="field-label">
+                {t("form.wifiEncryption")}
+              </label>
+              {renderFieldActions()}
+            </div>
             <select
               id="wifi-enc"
               className="studio-select"
@@ -177,9 +212,12 @@ export default function ContentForm({
       {mode === "email" && (
         <div className="field-grid">
           <div className="field-block">
-            <label htmlFor="email-to" className="field-label">
-              {t("form.emailTo")}
-            </label>
+            <div className="field-label-row">
+              <label htmlFor="email-to" className="field-label">
+                {t("form.emailTo")}
+              </label>
+              {renderFieldActions()}
+            </div>
             <input
               id="email-to"
               type="email"
@@ -224,9 +262,12 @@ export default function ContentForm({
 
       {mode === "phone" && (
         <div className="field-block">
-          <label htmlFor="phone-input" className="field-label">
-            {t("form.phoneLabel")}
-          </label>
+          <div className="field-label-row">
+            <label htmlFor="phone-input" className="field-label">
+              {t("form.phoneLabel")}
+            </label>
+            {renderFieldActions()}
+          </div>
           <input
             id="phone-input"
             type="tel"
@@ -247,9 +288,12 @@ export default function ContentForm({
       {mode === "sms" && (
         <div className="field-grid">
           <div className="field-block field-block--full">
-            <label htmlFor="sms-num" className="field-label">
-              {t("form.smsNumber")}
-            </label>
+            <div className="field-label-row">
+              <label htmlFor="sms-num" className="field-label">
+                {t("form.smsNumber")}
+              </label>
+              {renderFieldActions()}
+            </div>
             <input
               id="sms-num"
               type="tel"
@@ -295,9 +339,12 @@ export default function ContentForm({
           </div>
 
           <div className="field-block">
-            <label htmlFor="geo-lng" className="field-label">
-              {t("form.geoLng")}
-            </label>
+            <div className="field-label-row">
+              <label htmlFor="geo-lng" className="field-label">
+                {t("form.geoLng")}
+              </label>
+              {renderFieldActions()}
+            </div>
             <input
               id="geo-lng"
               type="text"
@@ -310,6 +357,17 @@ export default function ContentForm({
           </div>
 
           <p className="field-hint field-block--full">{t("form.geoHint")}</p>
+        </div>
+      )}
+
+      {showDestinationPreview && (
+        <div className="destination-preview" title={payload}>
+          <span className="destination-preview__label">
+            {t("form.destinationPreview")}
+          </span>
+          <code className="destination-preview__value mono-label">
+            {payload}
+          </code>
         </div>
       )}
 

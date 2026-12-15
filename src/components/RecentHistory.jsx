@@ -1,4 +1,5 @@
-import { Clock, RotateCcw, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, RotateCcw, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { getTranslation } from "../utils/translations";
 
 /* eslint-disable react/prop-types */
@@ -9,35 +10,46 @@ export default function RecentHistory({
   onRemove,
   onClearAll,
 }) {
+  const [isExpanded, setIsExpanded] = useState(true);
   const t = (key) => getTranslation(language, key);
+
+  if (!items || items.length === 0) {
+    return null;
+  }
 
   return (
     <section className="bento-card history-card" aria-labelledby="history-heading">
       <div className="bento-card__header bento-card__header--compact">
-        <div className="bento-card__title-group">
+        <button
+          type="button"
+          className="history-collapse-trigger"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? t("history.collapse") : t("history.expand")}
+        >
           <Clock size={16} strokeWidth={1.85} aria-hidden="true" />
           <h2 id="history-heading" className="bento-card__title">
             {t("sections.historyTitle")}
           </h2>
-          {items.length > 0 && (
-            <span className="count-badge mono-label">{items.length}</span>
+          <span className="count-badge mono-label">{items.length}</span>
+          {isExpanded ? (
+            <ChevronUp size={15} strokeWidth={2} aria-hidden="true" />
+          ) : (
+            <ChevronDown size={15} strokeWidth={2} aria-hidden="true" />
           )}
-        </div>
-        {items.length > 0 && (
-          <button
-            type="button"
-            className="text-action-btn"
-            onClick={onClearAll}
-          >
-            <Trash2 size={13} strokeWidth={1.8} aria-hidden="true" />
-            <span>{t("history.clearAll")}</span>
-          </button>
-        )}
+        </button>
+
+        <button
+          type="button"
+          className="text-action-btn"
+          onClick={onClearAll}
+        >
+          <Trash2 size={13} strokeWidth={1.8} aria-hidden="true" />
+          <span>{t("history.clearAll")}</span>
+        </button>
       </div>
 
-      {items.length === 0 ? (
-        <p className="history-empty">{t("sections.historyEmpty")}</p>
-      ) : (
+      {isExpanded && (
         <ul className="history-list">
           {items.map((item) => (
             <li key={item.id} className="history-item">

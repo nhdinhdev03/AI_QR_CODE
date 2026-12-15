@@ -1,4 +1,4 @@
-import { Link2 } from "lucide-react";
+import { Frame, Image as ImageIcon, Palette } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { pickRandomSticker } from "../assets/memeCollection";
 import { useTheme } from "../contexts/ThemeContext";
@@ -10,7 +10,9 @@ import {
 import { renderQrToCanvas, renderQrToSvgString } from "../utils/qrRenderer";
 import {
   buildStructuredPayload,
+  clearModeFields,
   evaluateScannability,
+  hasActiveModeContent,
   validateQrPayload,
 } from "../utils/qrValidation";
 import {
@@ -22,9 +24,12 @@ import {
 import { getTranslation } from "../utils/translations";
 import ContentForm from "./ContentForm";
 import ContentTypeTabs from "./ContentTypeTabs";
+import FrameAdvancedPanel from "./FrameAdvancedPanel";
 import LogoStudio from "./LogoStudio";
+import MobilePreviewBar from "./MobilePreviewBar";
 import QRPreviewStage from "./QRPreviewStage";
 import RecentHistory from "./RecentHistory";
+import ScanZoomModal from "./ScanZoomModal";
 import StyleCustomizer from "./StyleCustomizer";
 import ToastContainer from "./ToastContainer";
 
@@ -63,14 +68,22 @@ const DEFAULT_LOGO_CONFIG = {
   halo: true,
 };
 
+const DESIGN_TABS = [
+  { id: "style", Icon: Palette },
+  { id: "logo", Icon: ImageIcon },
+  { id: "frame", Icon: Frame },
+];
+
 export default function QRCodeGenerator() {
   const { language } = useTheme();
   const t = useCallback((key) => getTranslation(language, key), [language]);
 
   const [mode, setMode] = useState("url");
   const [fields, setFields] = useState(DEFAULT_FIELDS);
+  const [isDemoUntouched, setIsDemoUntouched] = useState(true);
   const [styleOptions, setStyleOptions] = useState(DEFAULT_STYLE);
 
+  const [designTab, setDesignTab] = useState("style");
   const [logoTab, setLogoTab] = useState("gallery");
   const [selectedLogo, setSelectedLogo] = useState(null);
   const [logoConfig, setLogoConfig] = useState(DEFAULT_LOGO_CONFIG);
@@ -80,15 +93,38 @@ export default function QRCodeGenerator() {
   const [isRendering, setIsRendering] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [copiedRecently, setCopiedRecently] = useState(false);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
+  const [isPreviewInView, setIsPreviewInView] = useState(true);
 
   const [history, setHistory] = useState(() => loadQrHistory());
   const [toasts, setToasts] = useState([]);
 
+  const previewCardRef = useRef(null);
   const previewCanvasRef = useRef(null);
+  const designTabRefs = useRef([]);
   const toastTimersRef = useRef(new Map());
   const copyTimerRef = useRef(null);
 
   const isInApp = useMemo(() => detectInAppBrowser(), []);
+
+  // Track visibility of main preview stage for sticky mobile dock
+  useEffect(() => {
+    const el = previewCardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsPreviewInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Toast helpers with guaranteed cleanup
   const dismissToast = useCallback((id) => {
@@ -124,6 +160,11 @@ export default function QRCodeGenerator() {
   // Compute compiled QR payload & validation
   const payload = useMemo(
     () => buildStructuredPayload(mode, fields),
+    [mode, fields]
+  );
+
+  const hasActiveContent = useMemo(
+    () => hasActiveModeContent(mode, fields),
     [mode, fields]
   );
 
@@ -181,6 +222,11 @@ export default function QRCodeGenerator() {
     [payload, styleOptions, selectedLogo, logoConfig]
   );
 
+  const liveRenderConfig = useMemo(
+    () => buildRenderConfig(640),
+    [buildRenderConfig]
+  );
+
   // Live debounced high-DPI canvas preview render (zero flicker, cancellation-safe)
   useEffect(() => {
     if (!hasValidQr || !previewCanvasRef.current) {
@@ -195,7 +241,7 @@ export default function QRCodeGenerator() {
       try {
         const result = await renderQrToCanvas(
           previewCanvasRef.current,
-          buildRenderConfig(640)
+          liveRenderConfig
         );
         if (!cancelled) {
           setModuleCount(result.moduleCount);
@@ -215,25 +261,79 @@ export default function QRCodeGenerator() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [hasValidQr, buildRenderConfig]);
+  }, [hasValidQr, liveRenderConfig]);
 
   // Content handlers
   const handleFieldChange = useCallback((key, value) => {
+    if (key === "url") {
+      setIsDemoUntouched(false);
+    }
     setFields((prev) => ({ ...prev, [key]: value }));
   }, []);
 
   const handleClearActiveInput = useCallback(() => {
-    setFields((prev) => {
-      if (mode === "url") return { ...prev, url: "" };
-      if (mode === "text") return { ...prev, text: "" };
-      return prev;
-    });
+    if (mode === "url") {
+      setIsDemoUntouched(false);
+    }
+    setFields((prev) => clearModeFields(mode, prev));
   }, [mode]);
+
+  const handlePasteClipboard = useCallback(async () => {
+    try {
+      if (!navigator.clipboard?.readText) {
+        throw new Error("unsupported");
+      }
+      const raw = await navigator.clipboard.readText();
+      const text = raw.trim();
+      if (!text) return;
+
+      setFields((prev) => {
+        switch (mode) {
+          case "url":
+            setIsDemoUntouched(false);
+            return { ...prev, url: text };
+          case "text":
+            return { ...prev, text };
+          case "email":
+            return { ...prev, emailTo: text.replace(/^mailto:/i, "") };
+          case "phone":
+            return { ...prev, phoneNumber: text.replace(/^tel:/i, "") };
+          case "sms":
+            return { ...prev, smsNumber: text.replace(/^sms:/i, "").split(":")[0] };
+          default:
+            return prev;
+        }
+      });
+      pushToast(t("toasts.pastedClipboard"), "success");
+    } catch {
+      pushToast(t("errors.pasteDenied"), "info");
+    }
+  }, [mode, pushToast, t]);
 
   const handleApplyTemplate = useCallback((template) => {
     setMode(template.mode);
+    setIsDemoUntouched(false);
     setFields((prev) => ({ ...prev, ...template.fields }));
   }, []);
+
+  // Design tab keyboard navigation
+  const handleDesignTabKeyDown = (event, index) => {
+    let nextIndex = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % DESIGN_TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + DESIGN_TABS.length) % DESIGN_TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = DESIGN_TABS.length - 1;
+    }
+    if (nextIndex !== null) {
+      event.preventDefault();
+      setDesignTab(DESIGN_TABS[nextIndex].id);
+      designTabRefs.current[nextIndex]?.focus();
+    }
+  };
 
   // Style handlers
   const handleStyleChange = useCallback((key, value) => {
@@ -253,6 +353,8 @@ export default function QRCodeGenerator() {
       ...prev,
       fgColor: preset.fg,
       bgColor: preset.bg,
+      dotStyle: preset.dotStyle || prev.dotStyle,
+      eyeStyle: preset.eyeStyle || prev.eyeStyle,
     }));
   }, []);
 
@@ -271,17 +373,6 @@ export default function QRCodeGenerator() {
   }, [pushToast, t]);
 
   // Logo handlers
-  const handleLogoTabChange = useCallback(
-    (nextTab) => {
-      setLogoTab(nextTab);
-      if (nextTab === "none" && selectedLogo) {
-        setSelectedLogo(null);
-        pushToast(t("toasts.logoRemoved"), "info");
-      }
-    },
-    [selectedLogo, pushToast, t]
-  );
-
   const handleSelectSticker = useCallback(
     (sticker) => {
       setSelectedLogo(sticker);
@@ -445,9 +536,16 @@ export default function QRCodeGenerator() {
     } finally {
       setIsExporting(false);
     }
-  }, [hasValidQr, buildRenderConfig, styleOptions.exportSize, recordHistory, pushToast, t]);
+  }, [
+    hasValidQr,
+    buildRenderConfig,
+    styleOptions.exportSize,
+    recordHistory,
+    pushToast,
+    t,
+  ]);
 
-  // Copy crisp PNG directly to clipboard (no alert!)
+  // Copy crisp PNG directly to clipboard
   const handleCopyImage = useCallback(async () => {
     if (!hasValidQr) return;
     setIsExporting(true);
@@ -478,6 +576,16 @@ export default function QRCodeGenerator() {
     }
   }, [hasValidQr, buildRenderConfig, pushToast, t]);
 
+  const handleCopyPayload = useCallback(async () => {
+    if (!payload) return;
+    try {
+      await navigator.clipboard.writeText(payload);
+      pushToast(t("toasts.copiedPayload"), "success");
+    } catch {
+      pushToast(t("errors.copyFailed"), "danger");
+    }
+  }, [payload, pushToast, t]);
+
   const handleSaveSnapshot = useCallback(() => {
     if (!hasValidQr) return;
     recordHistory();
@@ -487,9 +595,11 @@ export default function QRCodeGenerator() {
   const handleResetStudio = useCallback(() => {
     setMode("url");
     setFields(DEFAULT_FIELDS);
+    setIsDemoUntouched(true);
     setStyleOptions(DEFAULT_STYLE);
     setSelectedLogo(null);
     setLogoConfig(DEFAULT_LOGO_CONFIG);
+    setDesignTab("style");
     setLogoTab("gallery");
     pushToast(t("toasts.studioReset"), "info");
   }, [pushToast, t]);
@@ -497,6 +607,7 @@ export default function QRCodeGenerator() {
   const handleRestoreHistory = useCallback(
     (item) => {
       if (item.mode) setMode(item.mode);
+      setIsDemoUntouched(false);
       if (item.fields) {
         setFields((prev) => ({ ...prev, ...item.fields }));
       } else if (item.payload) {
@@ -528,9 +639,15 @@ export default function QRCodeGenerator() {
     setHistory(clearQrHistory());
   }, []);
 
+  const handleScrollToPreview = useCallback(() => {
+    previewCardRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, []);
+
   const handleOpenExternalBrowser = useCallback(() => {
-    const currentUrl = window.location.href;
-    window.open(currentUrl, "_blank", "noopener,noreferrer");
+    window.open(window.location.href, "_blank", "noopener,noreferrer");
   }, []);
 
   const handleCopyPageLink = useCallback(async () => {
@@ -542,22 +659,28 @@ export default function QRCodeGenerator() {
     }
   }, [pushToast, t]);
 
+  const hasFrameOrAdvancedChanges =
+    styleOptions.frameEnabled ||
+    styleOptions.margin !== DEFAULT_STYLE.margin ||
+    styleOptions.errorCorrectionLevel !== DEFAULT_STYLE.errorCorrectionLevel;
+
   return (
     <>
       <div className="studio-grid">
-        {/* Left 7-col Controls Workbench */}
+        {/* Left 7-col Guided 2-Step Workbench */}
         <div className="studio-column studio-column--controls">
+          {/* Step 1: Content & Payload */}
           <section className="bento-card" aria-labelledby="content-heading">
             <div className="bento-card__header">
               <div className="bento-card__title-group">
-                <Link2 size={17} strokeWidth={1.85} aria-hidden="true" />
+                <span className="step-badge mono-label" aria-hidden="true">
+                  1
+                </span>
                 <div>
                   <h2 id="content-heading" className="bento-card__title">
-                    {t("sections.contentTitle")}
+                    {t("steps.step1")}
                   </h2>
-                  <p className="bento-card__subtitle">
-                    {t("sections.contentSubtitle")}
-                  </p>
+                  <p className="bento-card__subtitle">{t("steps.step1Sub")}</p>
                 </div>
               </div>
             </div>
@@ -572,54 +695,126 @@ export default function QRCodeGenerator() {
               mode={mode}
               fields={fields}
               payload={payload}
+              hasActiveContent={hasActiveContent}
+              isDemoUntouched={isDemoUntouched}
               validationError={validationError}
               language={language}
               onFieldChange={handleFieldChange}
               onApplyTemplate={handleApplyTemplate}
+              onPasteClipboard={handlePasteClipboard}
               onClear={handleClearActiveInput}
             />
           </section>
 
-          <StyleCustomizer
-            options={styleOptions}
-            hasLogo={Boolean(selectedLogo)}
-            language={language}
-            onChange={handleStyleChange}
-            onSwapColors={handleSwapColors}
-            onApplyPreset={handleApplyPreset}
-          />
+          {/* Step 2: Unified Tabbed Customization Card */}
+          <section className="bento-card" aria-labelledby="customize-heading">
+            <div className="bento-card__header">
+              <div className="bento-card__title-group">
+                <span className="step-badge mono-label" aria-hidden="true">
+                  2
+                </span>
+                <div>
+                  <h2 id="customize-heading" className="bento-card__title">
+                    {t("steps.step2")}
+                  </h2>
+                  <p className="bento-card__subtitle">{t("steps.step2Sub")}</p>
+                </div>
+              </div>
+            </div>
 
-          <LogoStudio
-            logoTab={logoTab}
-            selectedLogo={selectedLogo}
-            logoConfig={logoConfig}
-            isLoadingUrl={isLoadingLogoUrl}
-            language={language}
-            onTabChange={handleLogoTabChange}
-            onSelectSticker={handleSelectSticker}
-            onRandomSticker={handleRandomSticker}
-            onClearLogo={handleClearLogo}
-            onUploadFile={handleUploadFile}
-            onLoadUrl={handleLoadUrl}
-            onLogoConfigChange={handleLogoConfigChange}
-          />
+            <div
+              className="design-tabs"
+              role="tablist"
+              aria-label={t("steps.step2")}
+            >
+              {DESIGN_TABS.map(({ id, Icon }, index) => {
+                const isActive = designTab === id;
+                const hasDot =
+                  (id === "logo" && Boolean(selectedLogo)) ||
+                  (id === "frame" && hasFrameOrAdvancedChanges);
+
+                return (
+                  <button
+                    key={id}
+                    ref={(el) => {
+                      designTabRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    tabIndex={isActive ? 0 : -1}
+                    className={`design-tab ${isActive ? "is-active" : ""}`}
+                    onClick={() => setDesignTab(id)}
+                    onKeyDown={(e) => handleDesignTabKeyDown(e, index)}
+                  >
+                    <Icon size={15} strokeWidth={1.85} aria-hidden="true" />
+                    <span>{t(`designTabs.${id}`)}</span>
+                    {hasDot && (
+                      <span className="design-tab__dot" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {designTab === "style" && (
+              <StyleCustomizer
+                options={styleOptions}
+                language={language}
+                onChange={handleStyleChange}
+                onSwapColors={handleSwapColors}
+                onApplyPreset={handleApplyPreset}
+              />
+            )}
+
+            {designTab === "logo" && (
+              <LogoStudio
+                logoTab={logoTab}
+                selectedLogo={selectedLogo}
+                logoConfig={logoConfig}
+                isLoadingUrl={isLoadingLogoUrl}
+                language={language}
+                onTabChange={setLogoTab}
+                onSelectSticker={handleSelectSticker}
+                onRandomSticker={handleRandomSticker}
+                onClearLogo={handleClearLogo}
+                onUploadFile={handleUploadFile}
+                onLoadUrl={handleLoadUrl}
+                onLogoConfigChange={handleLogoConfigChange}
+              />
+            )}
+
+            {designTab === "frame" && (
+              <FrameAdvancedPanel
+                options={styleOptions}
+                hasLogo={Boolean(selectedLogo)}
+                language={language}
+                onChange={handleStyleChange}
+              />
+            )}
+          </section>
         </div>
 
-        {/* Right 5-col Sticky Live Studio Preview + History */}
+        {/* Right 5-col Sticky Live Studio Preview + Conditional History */}
         <aside className="studio-column studio-column--preview">
           <div className="sticky-preview-stack">
             <QRPreviewStage
+              cardRef={previewCardRef}
               canvasRef={previewCanvasRef}
               hasValidQr={hasValidQr}
               isRendering={isRendering}
               isExporting={isExporting}
               copiedRecently={copiedRecently}
+              payload={payload}
               detectedType={validation.type}
               moduleCount={moduleCount}
               exportSize={styleOptions.exportSize}
               scannability={scannability}
               isInApp={isInApp}
               language={language}
+              onChangeExportSize={(val) => handleStyleChange("exportSize", val)}
+              onOpenZoom={() => setIsZoomOpen(true)}
+              onCopyPayload={handleCopyPayload}
               onDownloadPng={handleDownloadPng}
               onDownloadSvg={handleDownloadSvg}
               onCopyImage={handleCopyImage}
@@ -640,6 +835,29 @@ export default function QRCodeGenerator() {
           </div>
         </aside>
       </div>
+
+      {/* Mobile Sticky Live Preview & Quick Download Dock */}
+      <MobilePreviewBar
+        visible={!isPreviewInView && !isZoomOpen}
+        hasValidQr={hasValidQr}
+        renderConfig={liveRenderConfig}
+        scannability={scannability}
+        language={language}
+        onScrollToPreview={handleScrollToPreview}
+        onOpenZoom={() => setIsZoomOpen(true)}
+        onDownloadPng={handleDownloadPng}
+        isExporting={isExporting}
+      />
+
+      {/* Accessible Full-size Scan Test Modal */}
+      <ScanZoomModal
+        isOpen={isZoomOpen}
+        onClose={() => setIsZoomOpen(false)}
+        renderConfig={liveRenderConfig}
+        payload={payload}
+        scannability={scannability}
+        language={language}
+      />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </>

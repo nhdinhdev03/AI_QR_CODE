@@ -11,7 +11,13 @@
 - **Studio Workbench Architecture**: Clean, minimal top app bar (brand mark, live scannability status, theme & language switches) immediately followed by an asymmetric 12-column Bento Workspace (7-col structured controls + 5-col sticky live QR studio preview).
 - **Zero Visual Clutter**: No floating neon blobs, no emoji used as UI icons, no raw hex in components, no blocking browser `alert()` dialogs.
 - **Single Primary Action Per Context**: `Download PNG` is the sole high-emphasis CTA in the preview stage; `Download SVG`, `Copy Image`, and `Reset` are visually subordinate secondary/ghost actions.
-- **Progressive Disclosure**: Structured content tabs (URL, Text, WiFi, Email, Phone, SMS, Geo) + organized studio sections (Content, Design & Geometry, Center Logo) keep the interface scannable and calm.
+- **Progressive Disclosure & Guided 2-Step Workbench**:
+  - **Step 1 (Content & Payload)**: Always visible with WAI-ARIA arrow-navigable format tabs (`URL`, `Text`, `WiFi`, `Email`, `Phone`, `SMS`, `Location`), 1-click clipboard Paste, universal Clear, demo auto-select on focus, and live compiled payload preview.
+  - **Step 2 (Unified Tabbed Customization)**: Single Bento card switching cleanly across 3 tabs (`Colors & Shapes` with miniature SVG QR geometry thumbnails, `Logo & Stickers` with 7-col sticker grid + local upload + URL loader, and `Frame & Advanced` with 1-click CTA caption chips + plain-language ECC & Margin).
+- **Co-Located Export & Test-Scan Ergonomics**:
+  - Export Resolution (`512px Web` / `1024px HD` / `2048px Print`) sits directly above the single high-emphasis `Download PNG` CTA.
+  - Accessible `ScanZoomModal` (`role="dialog"`, Escape & Tab-trapped, focus-restoring) lets users test-scan at large scale before exporting.
+  - Sticky `MobilePreviewBar` (`<= 1024px`) displays a live synced mini QR thumbnail and 1-tap `Download PNG` whenever the main preview card is scrolled out of view, with safe-area padding & `scroll-margin-bottom` so focused controls are never obscured.
 
 ## 2. Semantic Color Tokens (WCAG AA+ Verified)
 

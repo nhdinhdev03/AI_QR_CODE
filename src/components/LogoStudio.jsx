@@ -1,5 +1,4 @@
 import {
-  Ban,
   ChevronDown,
   ChevronUp,
   Image as ImageIcon,
@@ -14,13 +13,12 @@ import { MEME_COLLECTION } from "../assets/memeCollection";
 import { getTranslation } from "../utils/translations";
 
 const SOURCE_TABS = [
-  { id: "none", Icon: Ban },
   { id: "gallery", Icon: ImageIcon },
   { id: "upload", Icon: Upload },
   { id: "url", Icon: Link2 },
 ];
 
-const INITIAL_VISIBLE = 12;
+const INITIAL_VISIBLE = 14;
 
 /* eslint-disable react/prop-types */
 export default function LogoStudio({
@@ -42,6 +40,10 @@ export default function LogoStudio({
   const [showAllStickers, setShowAllStickers] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+
+  const activeTab = SOURCE_TABS.some((tab) => tab.id === logoTab)
+    ? logoTab
+    : "gallery";
 
   const visibleStickers = showAllStickers
     ? MEME_COLLECTION
@@ -73,22 +75,32 @@ export default function LogoStudio({
   };
 
   return (
-    <section className="bento-card" aria-labelledby="logo-heading">
-      <div className="bento-card__header">
-        <div className="bento-card__title-group">
-          <ImageIcon size={17} strokeWidth={1.85} aria-hidden="true" />
-          <div>
-            <h2 id="logo-heading" className="bento-card__title">
-              {t("sections.logoTitle")}
-            </h2>
-            <p className="bento-card__subtitle">{t("sections.logoSubtitle")}</p>
-          </div>
+    <div className="design-panel">
+      {/* Top Source Switcher + Quick Actions */}
+      <div className="logo-toolbar">
+        <div className="segmented-grid segmented-grid--3 logo-toolbar__tabs" role="tablist">
+          {SOURCE_TABS.map(({ id, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`seg-btn ${active ? "is-active" : ""}`}
+                onClick={() => onTabChange(id)}
+              >
+                <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
+                <span>{t(`logo.tabs.${id}`)}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="logo-header-actions">
           <button
             type="button"
-            className="ghost-btn"
+            className="secondary-btn logo-toolbar__btn"
             onClick={onRandomSticker}
             title={t("logo.random")}
           >
@@ -108,26 +120,6 @@ export default function LogoStudio({
             </button>
           )}
         </div>
-      </div>
-
-      {/* Source Tabs */}
-      <div className="segmented-grid segmented-grid--4" role="tablist">
-        {SOURCE_TABS.map(({ id, Icon }) => {
-          const active = logoTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={`seg-btn ${active ? "is-active" : ""}`}
-              onClick={() => onTabChange(id)}
-            >
-              <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
-              <span>{t(`logo.tabs.${id}`)}</span>
-            </button>
-          );
-        })}
       </div>
 
       {/* Active Logo Preview Pill */}
@@ -155,7 +147,7 @@ export default function LogoStudio({
       )}
 
       {/* Tab Panel: Sticker Gallery */}
-      {logoTab === "gallery" && (
+      {activeTab === "gallery" && (
         <div className="sticker-panel">
           <div className="sticker-grid">
             {visibleStickers.map((sticker) => {
@@ -202,7 +194,7 @@ export default function LogoStudio({
       )}
 
       {/* Tab Panel: Local File Upload */}
-      {logoTab === "upload" && (
+      {activeTab === "upload" && (
         <div
           className={`dropzone ${isDragging ? "is-dragging" : ""}`}
           onDragOver={(e) => {
@@ -234,7 +226,7 @@ export default function LogoStudio({
       )}
 
       {/* Tab Panel: Image URL */}
-      {logoTab === "url" && (
+      {activeTab === "url" && (
         <div className="url-loader-panel">
           <div className="url-loader-row">
             <input
@@ -347,6 +339,6 @@ export default function LogoStudio({
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

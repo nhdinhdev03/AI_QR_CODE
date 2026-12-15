@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -30,8 +30,8 @@
             savedTheme === "dark" || savedTheme === "light"
               ? savedTheme
               : prefersDark
-              ? "dark"
-              : "light";
+                ? "dark"
+                : "light";
           document.documentElement.setAttribute("data-theme", theme);
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "light");

@@ -8,24 +8,36 @@ import {
   Download,
   ExternalLink,
   FileCode2,
+  Maximize2,
   RotateCcw,
   ScanLine,
 } from "lucide-react";
 import { getTranslation } from "../utils/translations";
 
+const EXPORT_SCALES = [
+  { value: 512, key: "exportScales.s512" },
+  { value: 1024, key: "exportScales.s1024" },
+  { value: 2048, key: "exportScales.s2048" },
+];
+
 /* eslint-disable react/prop-types */
 export default function QRPreviewStage({
+  cardRef,
   canvasRef,
   hasValidQr,
   isRendering,
   isExporting,
   copiedRecently,
+  payload,
   detectedType,
   moduleCount,
   exportSize,
   scannability,
   isInApp,
   language,
+  onChangeExportSize,
+  onOpenZoom,
+  onCopyPayload,
   onDownloadPng,
   onDownloadSvg,
   onCopyImage,
@@ -44,8 +56,16 @@ export default function QRPreviewStage({
       ? AlertTriangle
       : CheckCircle2;
 
+  const isTestableUrl =
+    hasValidQr && detectedType === "url" && /^https?:\/\//i.test(payload);
+
   return (
-    <section className="bento-card preview-card" aria-labelledby="preview-heading">
+    <section
+      id="preview-stage-card"
+      ref={cardRef}
+      className="bento-card preview-card"
+      aria-labelledby="preview-heading"
+    >
       <div className="bento-card__header bento-card__header--compact">
         <div className="bento-card__title-group">
           <ScanLine size={17} strokeWidth={1.85} aria-hidden="true" />
@@ -54,13 +74,27 @@ export default function QRPreviewStage({
           </h2>
         </div>
 
-        <span
-          className={`status-pill status-pill--${scannability.status}`}
-          title={t(`preview.scannability.reasons.${scannability.reason}`)}
-        >
-          <StatusIcon size={13} strokeWidth={2.2} aria-hidden="true" />
-          <span>{t(`preview.scannability.${scannability.status}`)}</span>
-        </span>
+        <div className="preview-header-actions">
+          <span
+            className={`status-pill status-pill--${scannability.status}`}
+            title={t(`preview.scannability.reasons.${scannability.reason}`)}
+          >
+            <StatusIcon size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span>{t(`preview.scannability.${scannability.status}`)}</span>
+          </span>
+
+          <button
+            type="button"
+            className="zoom-trigger-btn"
+            onClick={onOpenZoom}
+            disabled={!hasValidQr}
+            title={t("preview.zoomScan")}
+            aria-label={t("preview.zoomScan")}
+          >
+            <Maximize2 size={14} strokeWidth={2} aria-hidden="true" />
+            <span>{t("preview.zoomScan")}</span>
+          </button>
+        </div>
       </div>
 
       {/* Studio Backdrop Stage */}
@@ -88,6 +122,38 @@ export default function QRPreviewStage({
           )}
         </div>
       </div>
+
+      {/* Interactive Payload Verification Bar */}
+      {hasValidQr && (
+        <div className="payload-bar">
+          <span className="payload-bar__text mono-label" title={payload}>
+            {payload}
+          </span>
+          <div className="payload-bar__actions">
+            <button
+              type="button"
+              className="payload-bar__btn"
+              onClick={onCopyPayload}
+              title={t("preview.copyPayload")}
+              aria-label={t("preview.copyPayload")}
+            >
+              <Copy size={13} strokeWidth={2} aria-hidden="true" />
+            </button>
+            {isTestableUrl && (
+              <a
+                href={payload}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="payload-bar__link"
+                title={t("preview.openLink")}
+              >
+                <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />
+                <span>{t("preview.openLink")}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Actionable Scannability Advisory */}
       {scannability.status !== "excellent" && (
@@ -133,8 +199,36 @@ export default function QRPreviewStage({
         </div>
       </div>
 
-      {/* Primary Action (Single High-Emphasis CTA) */}
+      {/* Co-located Export Resolution + Single Primary CTA */}
       <div className="export-actions">
+        <div className="export-scale-bar">
+          <span className="export-scale-bar__label">
+            {t("style.exportResolution")}
+          </span>
+          <div
+            className="segmented-grid segmented-grid--3"
+            role="group"
+            aria-label={t("style.exportResolution")}
+          >
+            {EXPORT_SCALES.map((item) => {
+              const active = exportSize === item.value;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  className={`seg-btn seg-btn--compact ${
+                    active ? "is-active" : ""
+                  }`}
+                  aria-pressed={active}
+                  onClick={() => onChangeExportSize(item.value)}
+                >
+                  <span className="mono-label">{t(item.key)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <button
           type="button"
           className="primary-btn primary-btn--full"
